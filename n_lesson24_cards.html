@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第24回：印刷用の行き先・参加可否カード</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#202a3e;line-height:1.6;margin:24px auto;max-width:900px;padding:0 20px}h1{font-size:25px}h2{font-size:20px}p{margin:8px 0}.sheet{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:2px dashed #757575;min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;break-inside:avoid}.word{font-size:32px;font-weight:700}.mark{font-size:46px;line-height:1.2}.en{font-size:16px}button,a{font:inherit;color:#403267}button{padding:10px 16px;background:white;border:1px solid #403267;border-radius:8px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #a56a11;outline-offset:4px}.instructions{background:#f4f1f8;padding:16px;margin-bottom:20px}@page{size:A4 portrait;margin:14mm}@media print{body{margin:0;padding:0;max-width:none}h1{font-size:20px}.controls{display:none}.instructions{background:white;border:1px solid #aaa;font-size:12px;padding:8px}.card{min-height:35mm}.word{font-size:25px}.mark{font-size:34px}h2{margin:12px 0 6px}}@media(max-width:500px){.word{font-size:24px}.card{min-height:140px}}
+</style>
+</head>
+<body>
+<h1>第24回：行き先カード・参加可否カード</h1>
+<div class="controls"><button onclick="window.print()">カードを印刷 / Print</button>　<a href="n_lesson24.html">講義に戻る / Back to lesson</a></div>
+<div class="instructions">
+<p><strong>1ペアにつき、このページを1枚印刷して切り分けます。</strong></p>
+<p>Aは行き先を1枚選びます。Bは○・×から1枚を選び、Aに見せずに持ちます。会話のあとに役とカードを交代します。最終確認もこのカードだけを使います。</p>
+<p>Print one sheet per pair and cut along the dashed lines. A chooses a place. B keeps one answer card secret. Swap roles after the conversation.</p>
+<p>カードは練習用の設定です。本当の予定を答える必要はありません。/ These are fictional roles.</p>
+</div>
+<h2>行き先 / Place cards</h2>
+<div class="sheet">
+<div class="card"><span class="word">カフェ</span><span class="en">Café</span></div>
+<div class="card"><span class="word">レストラン</span><span class="en">Restaurant</span></div>
+<div class="card"><span class="word">カフェ</span><span class="en">Café</span></div>
+<div class="card"><span class="word">レストラン</span><span class="en">Restaurant</span></div>
+</div>
+<h2>参加可否 / Answer cards</h2>
+<div class="sheet">
+<div class="card"><span class="mark">○</span><span class="word">OK</span><span class="en">Accept the invitation</span></div>
+<div class="card"><span class="mark">×</span><span class="word">NG</span><span class="en">Decline the invitation</span></div>
+<div class="card"><span class="mark">○</span><span class="word">OK</span><span class="en">Accept the invitation</span></div>
+<div class="card"><span class="mark">×</span><span class="word">NG</span><span class="en">Decline the invitation</span></div>
+</div>
+</body>
+</html>
