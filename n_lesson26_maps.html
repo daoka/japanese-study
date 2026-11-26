@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第26回：待ち合わせの地図 A・B</title>
+<script>
+  if (new URLSearchParams(location.search).has("embed") && window.parent !== window) {
+    document.documentElement.classList.add("embedded");
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { max-width: 800px; margin: 22px auto; padding: 0 16px; color: #172f32;
+    font-family: "Noto Sans JP", system-ui, sans-serif; line-height: 1.55; }
+  h1, h2, p, dl, dd { margin: 0; }
+  h1 { font-size: clamp(1.2rem, 4vw, 1.6rem); }
+  h2 { font-size: 1.3rem; }
+  rt { font-size: .56em; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 18px; }
+  a, button { color: #195a55; }
+  button { font: inherit; padding: 6px 11px; border: 1px solid #77978f; border-radius: 6px; background: #fff; cursor: pointer; }
+  :focus-visible { outline: 3px solid #a46120; outline-offset: 3px; }
+  .cut-note { margin-bottom: 12px; }
+  .map-sheet { border: 1px solid #9cafa9; border-radius: 12px; padding: 16px; }
+  .map-sheet + .map-sheet { margin-top: 16px; }
+  main:has(.map-sheet:target) .map-sheet:not(:target),
+  main:has(.map-sheet:target) .cut-note { display: none; }
+  .map-sheet:target { margin-top: 0; }
+  .private, .en { color: #435e60; font-size: .85em; }
+  .map {
+    position: relative; isolation: isolate; display: grid;
+    grid-template: auto auto 14px auto / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 24px; margin: 8px 0; padding: 6px 10px;
+    background: #f3f7f4; border: 1px solid #9cafa9; border-radius: 8px; text-align: center;
+  }
+  .landmark, .meeting { padding: 3px; align-self: stretch; }
+  .landmark { border: 1px solid #8fa6a1; border-radius: 5px; background: #fff; }
+  .landmark.park { background: #e7f1e4; }
+  .station { grid-area: 1 / 1; }
+  .park { grid-area: 1 / 2; }
+  .station-front { grid-area: 2 / 1; }
+  .park-gate { grid-area: 2 / 2; }
+  .cafe { grid-area: 4 / 1; }
+  .restaurant { grid-area: 4 / 2; }
+  .meeting { font-weight: 700; color: #1d5751; }
+  .road { grid-area: 3 / 1 / 4 / 3; margin-inline: -10px; border-block: 1px solid #98a5a2; background: #e2e9e7; }
+  .map::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 calc(50% - 7px);
+    width: 14px; border-inline: 1px solid #98a5a2; background: #e2e9e7; }
+  .en { display: block; font-weight: 400; }
+  .role-info { margin-block: 8px; }
+  .role-info div + div { margin-top: 4px; }
+  dt { font-weight: 700; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 12px; margin-top: 6px; }
+  .notes dd { border-bottom: 1px solid #566964; min-height: 1.3em; }
+  .embedded body { margin: 0; padding: 0; font-size: .94rem; }
+  .embedded header, .embedded .notes, .embedded .map-sheet > h2, .embedded .map-sheet > h2 + p { display: none; }
+  .embedded .map-sheet { padding: 8px; border: 0; }
+  .embedded .map { margin-top: 0; }
+  @media (max-width: 480px) {
+    .map-sheet { padding: 12px; }
+    .map { gap: 4px 16px; }
+    .notes { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print {
+    body { max-width: none; margin: 0; padding: 0; color: #172f32; font-size: 10.5pt; }
+    h1 { font-size: 15pt; }
+    h2 { font-size: 13pt; }
+    .controls { display: none; }
+    .cut-note { margin-bottom: 8px; }
+    .map-sheet { border: 0; border-radius: 0; padding: 0; break-inside: avoid; }
+    .map-sheet + .map-sheet { border-top: 1px dashed #566964; padding-top: 12px; margin-top: 12px; }
+    .map-sheet:target { border-top: 0; padding-top: 0; margin-top: 0; }
+    .map { print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><ruby>第<rt>だい</rt></ruby>26<ruby>回<rt>かい</rt></ruby>　<ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせの<ruby>地図<rt>ちず</rt></ruby></h1>
+  <nav class="controls" aria-label="地図の表示・印刷">
+    <button type="button" onclick="window.print()"><ruby>印刷<rt>いんさつ</rt></ruby> / Print</button>
+    <a href="n_lesson26_maps.html">A＋B</a>
+    <a href="#map-a">A</a>
+    <a href="#map-b">B</a>
+    <a href="n_lesson26.html"><ruby>講義<rt>こうぎ</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>る / Back to lesson</a>
+  </nav>
+</header>
+<main>
+  <p class="cut-note"><ruby>先生<rt>せんせい</rt></ruby>へ　1ペア1<ruby>枚<rt>まい</rt></ruby>。<ruby>点線<rt>てんせん</rt></ruby>で<ruby>切<rt>き</rt></ruby>ります。 / Print one copy per pair and cut along the dashed line.</p>
+
+  <section class="map-sheet" id="map-a" aria-labelledby="title-a">
+    <h2 id="title-a"><ruby>地図<rt>ちず</rt></ruby>A / Map A</h2>
+    <p class="private">Bに<ruby>地図<rt>ちず</rt></ruby>を<ruby>見<rt>み</rt></ruby>せません。 / Keep your map private.</p>
+    <div class="map" role="group" aria-label="地図A。駅の前と公園の入口が待ち合わせ候補です。駅の前の道を渡るとカフェがあります。">
+      <div class="landmark station"><ruby>駅<rt>えき</rt></ruby><span class="en" lang="en">Station</span></div>
+      <div class="landmark park"><ruby>公園<rt>こうえん</rt></ruby><span class="en" lang="en">Park</span></div>
+      <div class="meeting station-front"><span aria-hidden="true">● </span><ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby><span class="en" lang="en">In front of the station</span></div>
+      <div class="meeting park-gate"><span aria-hidden="true">● </span><ruby>公園<rt>こうえん</rt></ruby>の<ruby>入口<rt>いりぐち</rt></ruby><span class="en" lang="en">Park entrance</span></div>
+      <div class="road" aria-hidden="true"></div>
+      <div class="landmark cafe">カフェ<span class="en" lang="en">Café</span></div>
+    </div>
+    <p class="private">● <ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせ<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>候補<rt>こうほ</rt></ruby> / Possible meeting spots</p>
+    <dl class="role-info">
+      <div>
+        <dt><ruby>会<rt>あ</rt></ruby>える<ruby>時刻<rt>じこく</rt></ruby> / When you’re free</dt>
+        <dd><ruby>午後<rt>ごご</rt></ruby>1<ruby>時<rt>じ</rt></ruby>・2<ruby>時<rt>じ</rt></ruby>・3<ruby>時<rt>じ</rt></ruby> / 1, 2, or 3 p.m.</dd>
+      </div>
+      <div>
+        <dt>そのあと / Your idea for afterward</dt>
+        <dd>カフェでコーヒーを<ruby>飲<rt>の</rt></ruby>みましょう。 / Let’s have coffee at the café.</dd>
+      </div>
+    </dl>
+    <dl class="notes" aria-label="決めた予定のメモ">
+      <div><dt><ruby>会<rt>あ</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby> / Where</dt><dd></dd></div>
+      <div><dt><ruby>時刻<rt>じこく</rt></ruby> / Time</dt><dd></dd></div>
+      <div><dt>そのあと / Afterward</dt><dd></dd></div>
+    </dl>
+  </section>
+
+  <section class="map-sheet" id="map-b" aria-labelledby="title-b">
+    <h2 id="title-b"><ruby>地図<rt>ちず</rt></ruby>B / Map B</h2>
+    <p class="private">Aに<ruby>地図<rt>ちず</rt></ruby>を<ruby>見<rt>み</rt></ruby>せません。 / Keep your map private.</p>
+    <div class="map" role="group" aria-label="地図B。駅の前と公園の入口が待ち合わせ候補です。公園の入口の道を渡るとレストランがあります。">
+      <div class="landmark station"><ruby>駅<rt>えき</rt></ruby><span class="en" lang="en">Station</span></div>
+      <div class="landmark park"><ruby>公園<rt>こうえん</rt></ruby><span class="en" lang="en">Park</span></div>
+      <div class="meeting station-front"><span aria-hidden="true">● </span><ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby><span class="en" lang="en">In front of the station</span></div>
+      <div class="meeting park-gate"><span aria-hidden="true">● </span><ruby>公園<rt>こうえん</rt></ruby>の<ruby>入口<rt>いりぐち</rt></ruby><span class="en" lang="en">Park entrance</span></div>
+      <div class="road" aria-hidden="true"></div>
+      <div class="landmark restaurant">レストラン<span class="en" lang="en">Restaurant</span></div>
+    </div>
+    <p class="private">● <ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせ<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>候補<rt>こうほ</rt></ruby> / Possible meeting spots</p>
+    <dl class="role-info">
+      <div>
+        <dt><ruby>会<rt>あ</rt></ruby>える<ruby>時刻<rt>じこく</rt></ruby> / When you’re free</dt>
+        <dd><ruby>午後<rt>ごご</rt></ruby>2<ruby>時<rt>じ</rt></ruby>・3<ruby>時<rt>じ</rt></ruby>・4<ruby>時<rt>じ</rt></ruby>（よじ） / 2, 3, or 4 p.m.</dd>
+      </div>
+      <div>
+        <dt>そのあと / Your idea for afterward</dt>
+        <dd>レストランでカレーを<ruby>食<rt>た</rt></ruby>べましょう。 / Let’s have curry at the restaurant.</dd>
+      </div>
+    </dl>
+    <dl class="notes" aria-label="決めた予定のメモ">
+      <div><dt><ruby>会<rt>あ</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby> / Where</dt><dd></dd></div>
+      <div><dt><ruby>時刻<rt>じこく</rt></ruby> / Time</dt><dd></dd></div>
+      <div><dt>そのあと / Afterward</dt><dd></dd></div>
+    </dl>
+  </section>
+</main>
+</body>
+</html>

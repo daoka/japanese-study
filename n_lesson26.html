@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第26回：待ち合わせ場所と、その後の予定を決める</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none; }
+  body { margin: 0; padding: 24px 16px; background: #edf3f1; color: #172f32;
+    font-family: "Noto Sans JP", system-ui, sans-serif; line-height: 1.65; }
+  main, .lesson-links { max-width: 1000px; margin-inline: auto; }
+  main { background: #fff; border: 1px solid #cbdad7; border-radius: 20px;
+    overflow: hidden; box-shadow: 0 12px 40px #18393b12; }
+  header { padding: 20px clamp(18px, 4vw, 38px); background: #163d40; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  header p { margin: 0 0 5px; font-size: .88rem; color: #c3e4da; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(1.25rem, 3.2vw, 2rem); line-height: 1.45; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); color: #195a55; }
+  h3 { font-size: 1rem; margin-bottom: 8px; }
+  #counter { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  section { padding: 24px clamp(18px, 4vw, 38px) 30px; }
+  section > * + * { margin-top: 16px; }
+  .time { color: #335b56; font-size: .95rem; font-weight: 650; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card { padding: 15px 18px; border: 1px solid #cbdad7; border-radius: 12px; background: #f6faf8; }
+  .card p + p { margin-top: 4px; }
+  .phrase { font-size: clamp(1.1rem, 2.3vw, 1.5rem); font-weight: 700; }
+  .en { display: block; color: #435e60; font-size: .92rem; font-weight: 400; }
+  .particle { color: #8b4416; background: #fbe9d4; padding-inline: .15em; border-radius: 4px; }
+  .note { padding: 12px 16px; border-inline-start: 4px solid #b17332; background: #fdf4e6; }
+  rt { font-size: .52em; }
+  .lesson-links, nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lesson-links { justify-content: center; margin-top: 16px; font-size: .95rem; gap: 10px 20px; }
+  a { color: #195a55; text-underline-offset: .2em; }
+  .pair-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start; gap: 16px; }
+  .pair-dialogue { display: grid; gap: 10px; }
+  .pair-dialogue .card { padding-block: 10px; }
+  .pair-dialogue h3 { color: #195a55; }
+  .pair-dialogue p { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr);
+    align-items: baseline; gap: 8px; font-size: 1.08rem; }
+  .speaker { text-align: center; border-radius: 4px; color: #195a55; background: #deeee8; }
+  .speaker-b { color: #784117; background: #f7e8d5; }
+  .pair-maps { padding: 14px; border: 1px solid #cbdad7; border-radius: 12px; }
+  .pair-maps details { margin-bottom: 8px; border: 1px solid #cbdad7; border-radius: 8px; }
+  .pair-maps summary { padding: 8px 10px; color: #195a55; font-weight: 650; cursor: pointer; }
+  .pair-maps iframe { display: block; width: 100%; height: 420px; border: 0; border-top: 1px solid #cbdad7; }
+  footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px; padding: 14px clamp(18px, 4vw, 38px); background: #f6faf8; border-top: 1px solid #cbdad7; }
+  button { min-height: 42px; min-width: 42px; border: 1px solid #8fb1a7; border-radius: 8px;
+    padding: 6px 12px; background: #fff; color: #163d40; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button[aria-current="step"], #next:not(:disabled) { background: #195a55; color: #fff; border-color: #195a55; }
+  :focus-visible { outline: 3px solid #a46120; outline-offset: 3px; }
+  @media (max-width: 960px) {
+    .pair-maps iframe { height: 520px; }
+  }
+  @media (max-width: 860px) {
+    .pair-layout { grid-template-columns: 1fr; }
+    .pair-maps { grid-row: 1; padding: 10px; }
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    nav { order: 1; width: 100%; justify-content: center; }
+  }
+  @media print {
+    body { padding: 0; background: #fff; }
+    main { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+    header { padding: 0; background: #fff; color: #172f32; }
+    header p { color: #335b56; }
+    section[hidden] { display: block; }
+    section { padding: 14px 0; }
+    section + section { break-before: page; }
+    .card, .note { break-inside: avoid; }
+    .pair-layout { display: block; }
+    footer, #counter, .lesson-links, .pair-maps { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p><ruby>第<rt>だい</rt></ruby>26<ruby>回<rt>かい</rt></ruby> · 35<ruby>分<rt>ふん</rt></ruby></p>
+      <h1><ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせ<ruby>場所<rt>ばしょ</rt></ruby>と、その<ruby>後<rt>あと</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby>を<ruby>決<rt>き</rt></ruby>める</h1>
+    </div>
+    <strong id="counter" aria-live="polite" hidden></strong>
+  </header>
+
+  <section data-step="復習">
+    <h2><ruby>場所<rt>ばしょ</rt></ruby>＋で</h2>
+    <p class="time">5<ruby>分<rt>ふん</rt></ruby> / Review</p>
+    <p>どこで・<ruby>何時<rt>なんじ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>うか、そのあと<ruby>何<rt>なに</rt></ruby>をするか、<ruby>二人<rt>ふたり</rt></ruby>で<ruby>決<rt>き</rt></ruby>めよう。
+      <span class="en" lang="en">Agree on where and when to meet, and what to do afterward.</span></p>
+    <div class="grid">
+      <div class="card">
+        <h3><ruby>第<rt>だい</rt></ruby>25<ruby>回<rt>かい</rt></ruby> / Lesson 25</h3>
+        <p class="phrase">どこ<span class="particle">で</span><ruby>飲<rt>の</rt></ruby>みますか。</p>
+        <p class="phrase">カフェ<span class="particle">で</span><ruby>飲<rt>の</rt></ruby>みます。</p>
+        <p class="en" lang="en">Where will you have a drink? / At the café.</p>
+      </div>
+      <div class="card">
+        <h3><ruby>今日<rt>きょう</rt></ruby> / Today</h3>
+        <p class="phrase">どこ<span class="particle">で</span><ruby>会<rt>あ</rt></ruby>いましょうか？</p>
+        <p class="phrase"><ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby><span class="particle">で</span><ruby>会<rt>あ</rt></ruby>いましょう。</p>
+        <p class="en" lang="en">Where shall we meet? / Let’s meet in front of the station.</p>
+      </div>
+    </div>
+    <p class="note"><ruby>飲<rt>の</rt></ruby>む<ruby>場所<rt>ばしょ</rt></ruby>も、<ruby>会<rt>あ</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby>も「で」。<span class="en" lang="en">Use で for the place where the action happens.</span></p>
+  </section>
+
+  <section data-step="会話のモデル">
+    <h2><ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせの<ruby>会話<rt>かいわ</rt></ruby></h2>
+    <p class="time">8<ruby>分<rt>ぷん</rt></ruby> / Model conversation</p>
+    <div class="grid">
+      <div class="card">
+        <h3><ruby>場所<rt>ばしょ</rt></ruby> / Where</h3>
+        <p class="phrase">A　どこで<ruby>会<rt>あ</rt></ruby>いましょうか？</p>
+        <p class="phrase">B　<ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby><span class="particle">で</span><ruby>会<rt>あ</rt></ruby>いましょう。<br>A　いいですね。</p>
+        <p class="en" lang="en">Where shall we meet? / Let’s meet in front of the station. / Sounds good.</p>
+      </div>
+      <div class="card">
+        <h3><ruby>時刻<rt>じこく</rt></ruby> / What time</h3>
+        <p class="phrase">B　<ruby>何時<rt>なんじ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>いましょうか？</p>
+        <p class="phrase">A　5<ruby>時<rt>じ</rt></ruby><span class="particle">に</span><ruby>会<rt>あ</rt></ruby>いましょう。<br>B　はい、5<ruby>時<rt>じ</rt></ruby>ですね。</p>
+        <p class="en" lang="en">What time shall we meet? / Let’s meet at five. / Okay, five.</p>
+      </div>
+      <div class="card">
+        <h3>そのあとの<ruby>予定<rt>よてい</rt></ruby> / What to do</h3>
+        <p class="phrase">A　そのあと、<ruby>何<rt>なに</rt></ruby>をしましょうか？</p>
+        <p class="phrase">B　カフェ<span class="particle">で</span>コーヒーを<ruby>飲<rt>の</rt></ruby>みましょう。<br>A　いいですね。</p>
+        <p class="en" lang="en">What shall we do afterward? / Let’s have coffee at the café. / Sounds good.</p>
+      </div>
+      <div class="card">
+        <h3><ruby>予定<rt>よてい</rt></ruby>を<ruby>決<rt>き</rt></ruby>める / Agree on the plan</h3>
+        <p class="phrase">A　じゃあ、5<ruby>時<rt>じ</rt></ruby>に<ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で<ruby>会<rt>あ</rt></ruby>いましょう。そのあと、カフェでコーヒーを<ruby>飲<rt>の</rt></ruby>みましょう。</p>
+        <p class="phrase">B　そうしましょう。</p>
+        <p class="en" lang="en">Then let’s meet in front of the station at five and have coffee at the café afterward. / Let’s do that.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-step="言い換え練習">
+    <h2><ruby>場所<rt>ばしょ</rt></ruby>と<ruby>時刻<rt>じこく</rt></ruby>を<ruby>変<rt>か</rt></ruby>えて<ruby>言<rt>い</rt></ruby>おう</h2>
+    <p class="time">7<ruby>分<rt>ふん</rt></ruby> / Guided practice</p>
+    <div class="grid">
+      <div class="card">
+        <h3><ruby>場所<rt>ばしょ</rt></ruby> / Where</h3>
+        <p><ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby> / In front of the station<br>
+          <ruby>公園<rt>こうえん</rt></ruby>の<ruby>入口<rt>いりぐち</rt></ruby> / Park entrance</p>
+        <p class="phrase">どこ<span class="particle">で</span><ruby>会<rt>あ</rt></ruby>いましょうか？</p>
+        <p class="phrase">＿＿＿<span class="particle">で</span><ruby>会<rt>あ</rt></ruby>いましょう。</p>
+      </div>
+      <div class="card">
+        <h3><ruby>時刻<rt>じこく</rt></ruby> / What time</h3>
+        <p><ruby>午後<rt>ごご</rt></ruby>1<ruby>時<rt>じ</rt></ruby>・2<ruby>時<rt>じ</rt></ruby>・3<ruby>時<rt>じ</rt></ruby>・4<ruby>時<rt>じ</rt></ruby>（よじ） / 1, 2, 3, or 4 p.m.</p>
+        <p class="phrase"><ruby>何時<rt>なんじ</rt></ruby><span class="particle">に</span><ruby>会<rt>あ</rt></ruby>いましょうか？</p>
+        <p class="phrase">＿＿＿<span class="particle">に</span><ruby>会<rt>あ</rt></ruby>いましょう。</p>
+      </div>
+    </div>
+    <div class="note">
+      <h3><ruby>別<rt>べつ</rt></ruby>の<ruby>時刻<rt>じこく</rt></ruby>を<ruby>提案<rt>ていあん</rt></ruby>する / Suggest another time</h3>
+      <p>A　1<ruby>時<rt>じ</rt></ruby>はどうですか。<span class="en" lang="en">How about one?</span></p>
+      <p>B　1<ruby>時<rt>じ</rt></ruby>はちょっと……。2<ruby>時<rt>じ</rt></ruby>はどうですか。<span class="en" lang="en">One is difficult for me. How about two?</span></p>
+      <p>A　いいですね。2<ruby>時<rt>じ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>いましょう。<span class="en" lang="en">Sounds good. Let’s meet at two.</span></p>
+    </div>
+  </section>
+
+  <section data-step="地図でペア活動">
+    <h2><ruby>二人<rt>ふたり</rt></ruby>で<ruby>予定<rt>よてい</rt></ruby>を<ruby>決<rt>き</rt></ruby>めよう</h2>
+    <p class="time">15<ruby>分<rt>ふん</rt></ruby> / Pair task</p>
+    <p><ruby>会話<rt>かいわ</rt></ruby>の<ruby>例<rt>れい</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んでから、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>地図<rt>ちず</rt></ruby>だけを<ruby>見<rt>み</rt></ruby>て、<ruby>二人<rt>ふたり</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby>を<ruby>決<rt>き</rt></ruby>めます。
+      <span class="en" lang="en">Read the example, then use only your own map to make a plan together.</span></p>
+    <div class="pair-layout">
+      <div class="pair-dialogue">
+        <div class="card">
+          <h3>1．<ruby>会<rt>あ</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby> / Where</h3>
+          <p><b class="speaker">A</b><span>どこで<ruby>会<rt>あ</rt></ruby>いましょうか？</span></p>
+          <p><b class="speaker speaker-b">B</b><span><ruby>駅<rt>えき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で<ruby>会<rt>あ</rt></ruby>いましょう。</span></p>
+          <p><b class="speaker">A</b><span>いいですね。</span></p>
+        </div>
+        <div class="card">
+          <h3>2．<ruby>会<rt>あ</rt></ruby>う<ruby>時刻<rt>じこく</rt></ruby> / When</h3>
+          <p><b class="speaker speaker-b">B</b><span><ruby>何時<rt>なんじ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>いましょうか？</span></p>
+          <p><b class="speaker">A</b><span><ruby>午後<rt>ごご</rt></ruby>1<ruby>時<rt>じ</rt></ruby>はどうですか？</span></p>
+          <p><b class="speaker speaker-b">B</b><span>1<ruby>時<rt>じ</rt></ruby>はちょっと……。3<ruby>時<rt>じ</rt></ruby>はどうですか？</span></p>
+          <p><b class="speaker">A</b><span>いいですね。3<ruby>時<rt>じ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>いましょう。</span></p>
+        </div>
+        <div class="card">
+          <h3>3．そのあと / Afterward</h3>
+          <p><b class="speaker">A</b><span>そのあと、<ruby>何<rt>なに</rt></ruby>をしましょうか？<br>カフェでコーヒーを<ruby>飲<rt>の</rt></ruby>みましょう。</span></p>
+          <p><b class="speaker speaker-b">B</b><span>レストランはどうですか？ カレーを<ruby>食<rt>た</rt></ruby>べましょう。</span></p>
+          <p><b class="speaker">A</b><span>いいですね。レストランに<ruby>行<rt>い</rt></ruby>きましょう。</span></p>
+        </div>
+      </div>
+      <aside class="pair-maps" aria-labelledby="pair-maps-title">
+        <h3 id="pair-maps-title"><ruby>地図<rt>ちず</rt></ruby>A・B <span class="en" lang="en">Maps A and B</span></h3>
+        <details open>
+          <summary><ruby>地図<rt>ちず</rt></ruby>A / Map A</summary>
+          <iframe title="地図A / Map A" src="n_lesson26_maps.html?embed#map-a" loading="lazy"></iframe>
+        </details>
+        <details open>
+          <summary><ruby>地図<rt>ちず</rt></ruby>B / Map B</summary>
+          <iframe title="地図B / Map B" src="n_lesson26_maps.html?embed#map-b" loading="lazy"></iframe>
+        </details>
+        <a href="n_lesson26_maps.html" target="_blank" rel="noopener"><ruby>印刷用<rt>いんさつよう</rt></ruby><ruby>地図<rt>ちず</rt></ruby> / Print both ↗</a>
+      </aside>
+    </div>
+    <p class="note"><ruby>場所<rt>ばしょ</rt></ruby>・<ruby>時刻<rt>じこく</rt></ruby>・そのあとの<ruby>予定<rt>よてい</rt></ruby>をそれぞれメモして、<ruby>最後<rt>さいご</rt></ruby>に<ruby>声<rt>こえ</rt></ruby>に<ruby>出<rt>だ</rt></ruby>して<ruby>確<rt>たし</rt></ruby>かめましょう。
+      <span class="en" lang="en">Write down the meeting place, time, and activity, then check the plan aloud together.</span></p>
+  </section>
+
+  <footer id="controls" hidden>
+    <button type="button" id="prev">← Back</button>
+    <nav aria-label="Lesson steps"></nav>
+    <button type="button" id="next">Next →</button>
+  </footer>
+</main>
+<div class="lesson-links">
+  <a href="n_lesson25.html"><ruby>第<rt>だい</rt></ruby>25<ruby>回<rt>かい</rt></ruby> / Lesson 25</a>
+  <a href="n_lesson26_teacher_script.md"><ruby>講師用<rt>こうしよう</rt></ruby><ruby>台本<rt>だいほん</rt></ruby> / Teacher’s guide</a>
+  <a href="n_lesson26_maps.html"><ruby>印刷用<rt>いんさつよう</rt></ruby><ruby>地図<rt>ちず</rt></ruby> / Printable maps</a>
+</div>
+<script>
+  const steps = [...document.querySelectorAll("[data-step]")];
+  const controls = document.getElementById("controls");
+  const counter = document.getElementById("counter");
+  const nav = controls.querySelector("nav");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  let current = 0;
+
+  const stepButtons = steps.map((step, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = index + 1;
+    button.setAttribute("aria-label", (index + 1) + ". " + step.dataset.step);
+    button.addEventListener("click", () => showStep(index));
+    nav.append(button);
+    return button;
+  });
+
+  function showStep(index) {
+    current = index;
+    steps.forEach((step, position) => {
+      step.hidden = position !== index;
+      stepButtons[position].setAttribute("aria-current", position === index ? "step" : "false");
+    });
+    counter.textContent = (index + 1) + " / " + steps.length;
+    prev.disabled = index === 0;
+    next.disabled = index === steps.length - 1;
+    window.scrollTo(0, 0);
+  }
+
+  prev.addEventListener("click", () => showStep(current - 1));
+  next.addEventListener("click", () => showStep(current + 1));
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.("a")) return;
+    if (event.key === "ArrowRight" && !next.disabled) {
+      event.preventDefault();
+      showStep(current + 1);
+    }
+    if (event.key === "ArrowLeft" && !prev.disabled) {
+      event.preventDefault();
+      showStep(current - 1);
+    }
+  });
+  showStep(0);
+  controls.hidden = false;
+  counter.hidden = false;
+</script>
+</body>
+</html>
