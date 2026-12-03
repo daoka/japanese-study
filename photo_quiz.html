@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>これ、何でしょう？｜写真クイズ</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #fdf8ee;
+            --ink: #2b201f;
+            --quiet: #6d544e;
+            --line: #ddcfc0;
+            --accent: #9d352b;
+            --accent-light: #f6e4dc;
+            --white: #fffcf6;
+            font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: var(--paper); color: var(--ink); }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        a { color: var(--accent); text-underline-offset: .2em; }
+        button { font: inherit; cursor: pointer; }
+        :focus-visible { outline: 3px solid #2a63a0; outline-offset: 4px; }
+        .shell { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+        header { padding-block: 26px 20px; border-bottom: 1px solid var(--line); }
+        .eyebrow { margin: 0; color: var(--accent); font-size: .88rem; font-weight: 700; letter-spacing: .1em; }
+        h1 { margin: .12em 0 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.25; letter-spacing: -.055em; }
+        ruby rt { font-size: .45em; font-weight: 600; letter-spacing: 0; }
+
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0; }
+        .steps button {
+            display: flex; gap: .65em; align-items: baseline; justify-content: center;
+            padding: .7em .4em; border: 1px solid var(--line); border-radius: 7px;
+            background: transparent; color: var(--quiet); font-size: .92rem; font-weight: 700;
+        }
+        .steps span { font-size: .73em; font-variant-numeric: tabular-nums; }
+        .steps [aria-current="step"] { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+        .steps button:hover { border-color: var(--accent); color: var(--accent); }
+
+        .board {
+            display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+            background: var(--white); border: 1px solid var(--line); border-radius: 16px;
+            overflow: hidden; box-shadow: 0 8px 24px #4229210a;
+        }
+        .photo-panel {
+            display: grid; align-content: center; justify-items: center; gap: 12px;
+            min-width: 0; margin: 0; padding: 22px; background: #2f2222;
+        }
+        .photo-frame {
+            width: min(100%, 365px); aspect-ratio: 1; position: relative;
+            overflow: hidden; border-radius: 9px; background: #52403c;
+        }
+        .photo-frame img {
+            display: block; width: 100%; height: 100%; object-fit: cover;
+            transform: translate(var(--pan-x, 0%), var(--pan-y, 0%)) scale(var(--zoom, 1));
+        }
+        figcaption { color: #f7e9dc; font-size: .86rem; font-weight: 600; letter-spacing: .08em; text-align: center; }
+        .prompt { min-width: 0; padding: clamp(20px, 3.25vw, 36px); align-self: center; }
+        .progress { margin: 0; color: var(--accent); font-size: .87rem; font-weight: 700; letter-spacing: .07em; }
+        h2 { margin: .28em 0 .5em; font-size: clamp(1.8rem, 3.85vw, 2.85rem); line-height: 1.3; letter-spacing: -.055em; }
+        .phrasebook { display: grid; gap: 11px; margin: 0; }
+        .phrasebook div { display: grid; gap: 1px; padding-left: 12px; border-left: 2px solid var(--line); }
+        .phrasebook dt { font-size: .83rem; font-weight: 600; color: var(--quiet); }
+        .phrasebook dd { margin: 0; font-size: clamp(1.05rem, 2.4vw, 1.34rem); font-weight: 700; line-height: 1.55; }
+        .answer { margin: 13px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--accent-light); color: var(--accent); font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 700; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        .button {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+            padding: .5em .9em; border: 1px solid var(--line); border-radius: 7px;
+            background: var(--white); color: var(--ink); font-size: .91rem; font-weight: 700;
+        }
+        .button:hover:enabled { border-color: var(--accent); color: var(--accent); }
+        .button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .button.primary:hover:enabled { background: #79261e; color: white; }
+        .button:disabled { opacity: .48; cursor: default; }
+        .pair-help, .recap p { line-height: 1.7; }
+        .pair-help { margin: 13px 0 0; color: var(--quiet); font-size: .92rem; }
+        .pair-help button { margin-top: 8px; }
+        .recap { padding: clamp(24px, 5vw, 50px); background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+        .recap h2 { margin-top: 0; }
+        .recap ol { padding-inline-start: 1.5em; line-height: 1.8; }
+        footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6em 1em; padding-block: 18px 28px; font-size: .86rem; }
+        dialog { max-width: calc(100% - 32px); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); }
+        dialog::backdrop { background: #261917a6; }
+        dialog h2 { font-size: 1.4rem; }
+        dialog p { font-size: 1.6rem; font-weight: 700; }
+
+        @media (max-width: 700px) {
+            .shell { width: calc(100% - 28px); }
+            header { padding-block: 18px 14px; }
+            .steps { grid-template-columns: repeat(2, 1fr); margin-block: 12px; }
+            .steps button { min-height: 44px; }
+            .board { grid-template-columns: 1fr; }
+            .photo-panel { padding: 14px; gap: 8px; }
+            .photo-frame { width: min(100%, 280px); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="shell">
+            <p class="eyebrow">写真クイズ <span aria-hidden="true">／</span> 30分</p>
+            <h1>これ、<ruby>何<rt>なん</rt></ruby>でしょう？</h1>
+        </div>
+    </header>
+
+    <main class="shell">
+        <nav class="steps" aria-label="じゅぎょうの ながれ">
+            <button type="button" data-step="0" aria-current="step"><span>01</span> れい</button>
+            <button type="button" data-step="1"><span>02</span> みんなで</button>
+            <button type="button" data-step="2"><span>03</span> ペアで</button>
+            <button type="button" data-step="3"><span>04</span> まとめ</button>
+        </nav>
+
+        <noscript>写真クイズを使うには、ブラウザで JavaScript を有効にしてください。</noscript>
+
+        <section id="quiz" class="board" aria-labelledby="question" hidden>
+            <figure class="photo-panel">
+                <div class="photo-frame"><img id="photo" alt="" width="512" height="512"></div>
+                <figcaption id="photo-caption" aria-live="polite"></figcaption>
+            </figure>
+            <div class="prompt">
+                <p id="progress" class="progress" aria-live="polite"></p>
+                <h2 id="question">これは <ruby>何<rt>なん</rt></ruby>ですか？</h2>
+                <dl class="phrasebook">
+                    <div>
+                        <dt>あてる <ruby>人<rt>ひと</rt></ruby></dt>
+                        <dd>これは ＿＿ ですか？</dd>
+                    </div>
+                    <div>
+                        <dt><ruby>出<rt>だ</rt></ruby>す <ruby>人<rt>ひと</rt></ruby></dt>
+                        <dd>はい、そうです。</dd>
+                        <dd>いいえ、ちがいます。</dd>
+                    </div>
+                </dl>
+                <p id="answer" class="answer" role="status" hidden></p>
+                <div class="actions">
+                    <button type="button" class="button" id="hint">ヒント</button>
+                    <button type="button" class="button primary" id="reveal">こたえを みる</button>
+                    <button type="button" class="button" id="next">つぎへ →</button>
+                </div>
+                <div id="pair-help" class="pair-help" hidden>
+                    <div>出す人は、こたえを ひとりで 見ます。おわったら、こうたいします。</div>
+                    <button type="button" class="button" id="peek">出す人だけ こたえを みる</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="recap" class="recap" aria-labelledby="recap-title" hidden>
+            <h2 id="recap-title" tabindex="-1">さいごの クイズ</h2>
+            <ol>
+                <li><strong>A</strong>　ものを えらんで、すこしだけ みせます。</li>
+                <li><strong>B</strong>　「これは ＿＿ ですか？」</li>
+                <li><strong>A</strong>　「はい、そうです。」／「いいえ、ちがいます。」</li>
+            </ol>
+            <p>おわったら、AとBを こうたいします。</p>
+        </section>
+    </main>
+
+    <footer class="shell">
+        <a href="index.html">教材一覧へ</a>
+        <a href="photo_quiz_teacher_script.md">講師用進行ガイド（30分）</a>
+    </footer>
+
+    <dialog id="private-answer" aria-labelledby="private-title">
+        <h2 id="private-title">出す人だけ みて ください</h2>
+        <p id="private-word"></p>
+        <form method="dialog"><button class="button primary" autofocus>とじる</button></form>
+    </dialog>
+
+    <script>
+        const rounds = {
+            // Crop parameters are the center of the visible area (percent) and zoom.
+            umbrella: {
+                word: 'かさ', crops: [[62, 40, 3.5], [54, 42, 1.85]],
+                descriptions: ['きいろい ぬのと、ほそい ぼう。', 'きいろい ぬのが、ほねの ような ぼうで ひろがっています。'],
+            },
+            book: {
+                word: 'ほん', crops: [[54, 67, 3.5], [51, 56, 1.85]],
+                descriptions: ['あかい かどと、しろい せん。', 'あかい ひょうしの あいだに、かみが たくさん あります。'],
+            },
+            backpack: {
+                word: 'かばん', crops: [[56, 46, 3.5], [53, 50, 1.85]],
+                descriptions: ['みどりの ぬのと、ファスナー。', 'みどりの ぬのに、ポケットが ついています。'],
+            },
+            clock: {
+                word: 'とけい', crops: [[35, 27, 3.5], [44, 39, 1.85]],
+                descriptions: ['あおい まるい ぶぶんと、ぎんいろの ぶぶん。', 'まるい ふちの なかに、すうじが ならんでいます。'],
+            },
+            pencil: {
+                word: 'えんぴつ', crops: [[62, 39, 3.5], [66, 35, 1.85]],
+                descriptions: ['オレンジいろの ほそい ぼう。', 'オレンジいろの ぼうの はしに、ピンクの けしゴムが ついています。'],
+            },
+            chair: {
+                word: 'いす', crops: [[57, 59, 3.5], [54, 54, 1.85]],
+                descriptions: ['あおい ふちと、きの ぼう。', 'すわる ところが あおくて、きの あしが あります。'],
+            },
+        };
+
+        const steps = [
+            { label: 'れい', items: ['umbrella'], next: 'みんなで →' },
+            { label: 'みんなで', items: ['book', 'backpack', 'clock'], next: 'ペアで →' },
+            { label: 'ペアで', items: ['pencil', 'chair'], next: 'まとめへ →' },
+        ];
+        const captions = ['しゃしんの いちぶ', 'ヒント：もう すこし みえます', 'しゃしんの ぜんたい'];
+        const stepButtons = [...document.querySelectorAll('[data-step]')];
+        const quiz = document.getElementById('quiz');
+        const recap = document.getElementById('recap');
+        const photo = document.getElementById('photo');
+        const caption = document.getElementById('photo-caption');
+        const progress = document.getElementById('progress');
+        const answer = document.getElementById('answer');
+        const hint = document.getElementById('hint');
+        const reveal = document.getElementById('reveal');
+        const next = document.getElementById('next');
+        const pairHelp = document.getElementById('pair-help');
+        const peek = document.getElementById('peek');
+        const privateAnswer = document.getElementById('private-answer');
+        const privateWord = document.getElementById('private-word');
+
+        let stepIndex = 0;
+        let questionIndex = 0;
+        let photoStage = 0;
+
+        function showPhotoStage() {
+            const round = rounds[steps[stepIndex].items[questionIndex]];
+            const [x, y, zoom] = round.crops[photoStage] ?? [50, 50, 1];
+            const revealed = photoStage === 2;
+
+            photo.style.setProperty('--pan-x', `${(50 - x) * zoom}%`);
+            photo.style.setProperty('--pan-y', `${(50 - y) * zoom}%`);
+            photo.style.setProperty('--zoom', zoom);
+            photo.alt = revealed ? round.word : round.descriptions[photoStage];
+            caption.textContent = captions[photoStage];
+            answer.hidden = !revealed;
+            answer.textContent = revealed ? `こたえは ${round.word}です。` : '';
+            hint.disabled = photoStage !== 0;
+            reveal.disabled = revealed;
+            reveal.classList.toggle('primary', !revealed);
+            next.classList.toggle('primary', revealed);
+            pairHelp.hidden = stepIndex !== 2 || revealed;
+        }
+
+        function showQuestion(index) {
+            questionIndex = index;
+            photoStage = 0;
+            const step = steps[stepIndex];
+
+            showPhotoStage();
+            photo.src = `photo_quiz_images/${step.items[index]}.webp`;
+            progress.textContent = step.items.length === 1
+                ? step.label
+                : `${step.label}　${index + 1} / ${step.items.length}`;
+            next.textContent = index + 1 < step.items.length ? 'つぎの もんだい →' : step.next;
+        }
+
+        function showStep(index) {
+            stepIndex = index;
+            const isRecap = index === steps.length;
+            stepButtons.forEach((button, i) => {
+                if (i === index) button.setAttribute('aria-current', 'step');
+                else button.removeAttribute('aria-current');
+            });
+
+            quiz.hidden = isRecap;
+            recap.hidden = !isRecap;
+            if (!isRecap) showQuestion(0);
+        }
+
+        stepButtons.forEach((button, i) => button.addEventListener('click', () => {
+            if (stepIndex !== i) showStep(i);
+        }));
+        hint.addEventListener('click', () => {
+            photoStage = 1;
+            showPhotoStage();
+            reveal.focus();
+        });
+        reveal.addEventListener('click', () => {
+            photoStage = 2;
+            showPhotoStage();
+            next.focus();
+        });
+        next.addEventListener('click', () => {
+            if (questionIndex + 1 < steps[stepIndex].items.length) {
+                showQuestion(questionIndex + 1);
+            } else {
+                showStep(stepIndex + 1);
+            }
+            if (stepIndex === steps.length) document.getElementById('recap-title').focus();
+            else hint.focus();
+        });
+        peek.addEventListener('click', () => {
+            privateWord.textContent = rounds[steps[stepIndex].items[questionIndex]].word;
+            privateAnswer.showModal();
+        });
+        privateAnswer.addEventListener('close', () => {
+            privateWord.textContent = '';
+        });
+
+        showStep(0);
+    </script>
+</body>
+</html>

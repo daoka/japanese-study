@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>② 日本のコンビニ、いくらでしょう？</title>
+    <link rel="preload" href="konbini_price_quiz_more_products.webp" as="image">
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+            --paper: #f4f3eb;
+            --white: #fffefa;
+            --ink: #173a32;
+            --quiet: #425b52;
+            --line: #cbd6cc;
+            --green: #0c5b45;
+            --mint: #e0eee4;
+            --orange: #9e3c25;
+            --peach: #fae8dc;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: var(--paper); color: var(--ink); }
+        a { color: var(--green); text-underline-offset: .22em; }
+        button { font: inherit; cursor: pointer; }
+        :focus-visible { outline: 3px solid #225fa5; outline-offset: 4px; }
+        .shell { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
+        .masthead { border-top: 6px solid var(--green); border-bottom: 1px solid var(--line); }
+        .masthead .shell { padding-block: 22px 19px; }
+        .eyebrow { margin: 0 0 7px; color: var(--orange); font-size: .88rem; font-weight: 700; }
+        h1, h2 { margin: 0; line-height: 1.25; letter-spacing: -.04em; }
+        h1 { font-size: clamp(1.75rem, 5vw, 3.65rem); }
+        h1 span { white-space: nowrap; }
+        h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); }
+        ruby rt { font-size: .48em; letter-spacing: 0; }
+
+        .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-block: 16px; }
+        .steps button, .button {
+            min-height: 44px;
+            padding: 7px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white);
+            color: var(--ink);
+            font-size: .95rem;
+            font-weight: 700;
+        }
+        .steps button:hover, .button:hover:enabled { border-color: var(--green); }
+        .steps [aria-current="step"] { border-color: var(--green); background: var(--mint); color: var(--green); }
+        .button.primary { border-color: var(--green); background: var(--green); color: white; }
+        .button.primary:hover:enabled { background: #084532; }
+        .button:disabled { opacity: .45; cursor: default; }
+
+        .card { border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+        .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); overflow: hidden; }
+        .photo-panel { display: grid; place-items: center; margin: 0; padding: clamp(16px, 3vw, 30px); background: var(--mint); }
+        .photo-frame { position: relative; width: min(100%, 440px); aspect-ratio: 1; overflow: hidden; border-radius: 10px; }
+        .photo-frame img {
+            position: absolute;
+            display: block;
+            left: var(--photo-x, 0%);
+            top: var(--photo-y, 0%);
+            width: var(--photo-width, 300%);
+            height: 200%;
+            max-width: none;
+        }
+        .content { align-self: center; min-width: 0; padding: clamp(22px, 4vw, 42px); }
+        .product { margin: 4px 0 12px; color: var(--quiet); font-weight: 700; }
+        .product-en { display: block; font-size: .95em; font-weight: 500; }
+        .dialogue { display: grid; gap: 8px; margin: 12px 0; }
+        .dialogue div { display: grid; grid-template-columns: 4.1em minmax(0, 1fr); align-items: baseline; gap: .3em; }
+        .dialogue dt { color: var(--quiet); font-size: .86rem; font-weight: 700; }
+        .dialogue dd { margin: 0; font-size: clamp(1.08rem, 2.55vw, 1.5rem); font-weight: 700; line-height: 1.5; }
+        .number-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; margin: 12px 0; }
+        .number-list div { padding: 5px 10px; border-radius: 6px; background: var(--mint); }
+        .number-list dt { font-size: 1.15rem; font-weight: 750; }
+        .number-list dd { margin: 0; color: var(--quiet); font-size: .88rem; }
+        .answer {
+            display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+            margin: 12px 0 0; padding: 5px 12px 8px; border-radius: 8px; background: var(--peach); color: var(--orange);
+        }
+        .answer strong { font-size: clamp(1.7rem, 4vw, 2.55rem); }
+        .answer small { font-size: .8rem; }
+        .answer-reading { font-weight: 700; }
+        .answer-usd { flex-basis: 100%; font-size: .94rem; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .actions button:disabled { opacity: .52; }
+        .note { margin: 10px 0 0; color: var(--quiet); font-size: .93rem; line-height: 1.6; }
+        #game-rule [lang="en"] { display: block; margin-top: 4px; }
+        footer { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding-block: 16px 26px; font-size: .88rem; }
+        footer .note { margin: 0; flex: 1 1 100%; font-size: .8rem; }
+        footer .button { margin-inline-start: auto; }
+        .print-sheet { display: none; }
+
+        @media (max-width: 700px) {
+            .shell { width: calc(100% - 28px); }
+            .board { grid-template-columns: 1fr; }
+            .photo-frame { width: min(100%, 270px); }
+            footer .button { margin-inline-start: 0; }
+        }
+
+        @media print {
+            @page { size: A4; margin: 18mm; }
+            body { background: white; color: black; font-size: 12pt; }
+            body > :not(.print-sheet) { display: none !important; }
+            .print-sheet { display: block; }
+            .print-sheet h1 { font-size: 24pt; }
+            .print-sheet p { margin: 15pt 0; }
+            .print-sheet table { width: 100%; border-collapse: collapse; break-inside: avoid; }
+            .print-sheet th, .print-sheet td { padding: 8pt; border: 1px solid #555; text-align: left; }
+            .print-sheet .product-en { font-size: 9pt; }
+            .print-sheet td { height: 34pt; }
+        }
+    </style>
+</head>
+<body>
+    <header class="masthead">
+        <div class="shell">
+            <p class="eyebrow">30分の はなす れんしゅう</p>
+            <h1>② <ruby>日本<rt>にほん</rt></ruby>のコンビニ、<wbr><span>いくらでしょう？</span></h1>
+        </div>
+    </header>
+
+    <main class="shell">
+        <nav class="steps" aria-label="れんしゅうの ながれ" hidden>
+            <button type="button" data-step="example" aria-current="step">すうじ・れい</button>
+            <button type="button" data-step="quiz">ねだんクイズ</button>
+        </nav>
+        <noscript>値段クイズを使うには、ブラウザでJavaScriptを有効にしてください。</noscript>
+
+        <section id="board" class="board card" aria-labelledby="question" hidden>
+            <figure class="photo-panel">
+                <div class="photo-frame">
+                    <img id="photo" src="konbini_price_quiz_products.webp" width="1536" height="1024" alt="">
+                </div>
+            </figure>
+            <div class="content">
+                <p id="round" class="eyebrow"></p>
+                <h2 id="question" aria-describedby="round product" tabindex="-1">これは いくらですか？</h2>
+                <p id="product" class="product"><span id="product-ja"></span><span id="product-en" class="product-en" lang="en"></span></p>
+                <div id="example-choices">
+                    <p class="note">4つの ねだんから えらびましょう。</p>
+                    <dl id="number-list" class="number-list" aria-label="すうじの れんしゅう">
+                        <div><dt>118円</dt><dd>ひゃくじゅうはちえん</dd></div>
+                        <div><dt>150円</dt><dd>ひゃくごじゅうえん</dd></div>
+                        <div><dt>200円</dt><dd>にひゃくえん</dd></div>
+                        <div><dt>300円</dt><dd>さんびゃくえん</dd></div>
+                    </dl>
+                </div>
+                <dl class="dialogue">
+                    <div><dt>きく</dt><dd>すみません。これは いくらですか？</dd></div>
+                    <div><dt>あてる</dt><dd id="guess-phrase">150円ですか？</dd></div>
+                </dl>
+                <p id="game-rule" class="note" hidden>
+                    ねだんを かいてから、こえに だしましょう。いちばん <ruby>近<rt>ちか</rt></ruby>い <ruby>人<rt>ひと</rt></ruby>に 1ポイント。
+                    <span lang="en">Write your guess, then say it aloud. The closest guess earns one point.</span>
+                </p>
+                <div id="answer" role="status" aria-atomic="true"></div>
+                <p id="quiz-finished" class="note" tabindex="-1" hidden>クイズは おわりです。ポイントを かぞえましょう。</p>
+                <div class="actions">
+                    <button type="button" class="button primary" id="reveal">ねだんを みる</button>
+                    <button type="button" class="button" id="previous" hidden>まえへ</button>
+                    <button type="button" class="button" id="next">クイズへ →</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="shell">
+        <a href="index.html">教材一覧へ</a>
+        <a href="konbini_price_quiz_teacher_script.md">講師用ガイド</a>
+        <button type="button" class="button" id="print" hidden>記録シートを印刷</button>
+        <p class="note">
+            写真は生成したイメージです。答えはファミリーマート公式掲載の税込価格です（2026年12月3日確認）。<br>
+            米ドルの目安は1米ドル＝160.80円で計算しています。 <a href="https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261203.pdf">日本銀行の外国為替市況（2026年12月3日）</a>
+        </p>
+    </footer>
+
+    <section class="print-sheet">
+        <h1>② 日本のコンビニ、いくらでしょう？</h1>
+        <p>なまえ／チーム　＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</p>
+        <p>ねだんを かいて、「＿＿円ですか？」と いいましょう。</p>
+        <table>
+            <thead><tr><th scope="col">もんだい</th><th scope="col">よそう</th><th scope="col">こたえ</th><th scope="col">さ</th><th scope="col">ポイント</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">1　ツナマヨおにぎり<span class="product-en" lang="en">Tuna mayo onigiri (rice ball)</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">2　おちゃ（600 mL）<span class="product-en" lang="en">Green tea (600 mL)</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">3　フライドチキン<span class="product-en" lang="en">Fried chicken</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">4　プリン<span class="product-en" lang="en">Custard pudding</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">5　たまごサンド<span class="product-en" lang="en">Egg salad sandwich</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">6　メロンパン<span class="product-en" lang="en">Melon pan (a sweet bread)</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">7　しょうゆカップラーメン<span class="product-en" lang="en">Soy sauce cup noodles</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">8　シュークリーム<span class="product-en" lang="en">Cream puff</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+                <tr><th scope="row">9　ポテトチップス（うすしお）<span class="product-en" lang="en">Lightly salted potato chips</span></th><td>　　　円</td><td>　　　円</td><td>　　　円</td><td></td></tr>
+            </tbody>
+        </table>
+        <p>ポイントの ごうけい　＿＿＿＿</p>
+    </section>
+
+    <script>
+        const products = [
+            {
+                name: 'みず（600 mL）', english: 'Bottled water (600 mL)',
+                description: '透明な水が入った青いキャップのボトル', price: 118, reading: 'ひゃくじゅうはちえん',
+            },
+            {
+                name: 'ツナマヨおにぎり', english: 'Tuna mayo onigiri (rice ball)',
+                description: 'のりを巻いた三角のおにぎり', price: 198, reading: 'ひゃくきゅうじゅうはちえん',
+            },
+            {
+                name: 'おちゃ（600 mL）', english: 'Green tea (600 mL)',
+                description: 'お茶が入った緑のキャップのボトル', price: 129, reading: 'ひゃくにじゅうきゅうえん',
+            },
+            {
+                name: 'フライドチキン', english: 'Fried chicken',
+                description: '紙の袋に入ったフライドチキン', price: 248, reading: 'にひゃくよんじゅうはちえん',
+            },
+            {
+                name: 'プリン', english: 'Custard pudding',
+                description: '白い皿にのったカラメル付きのプリン', price: 190, reading: 'ひゃくきゅうじゅうえん',
+            },
+            {
+                name: 'たまごサンド', english: 'Egg salad sandwich',
+                description: '白いパンにたまごをはさんだサンドイッチ', price: 298, reading: 'にひゃくきゅうじゅうはちえん',
+            },
+            {
+                name: 'メロンパン', english: 'Melon pan (a sweet bread)',
+                description: '表面に格子模様がある丸いパン', price: 140, reading: 'ひゃくよんじゅうえん',
+            },
+            {
+                name: 'しょうゆカップラーメン', english: 'Soy sauce cup noodles',
+                description: '白いカップに入ったしょうゆラーメン', price: 288, reading: 'にひゃくはちじゅうはちえん',
+            },
+            {
+                name: 'シュークリーム', english: 'Cream puff',
+                description: 'ホイップクリームとカスタードが入ったシュークリーム', price: 199, reading: 'ひゃくきゅうじゅうきゅうえん',
+            },
+            {
+                name: 'ポテトチップス（うすしお）', english: 'Lightly salted potato chips',
+                description: '青い袋から出した薄いポテトチップス', price: 168, reading: 'ひゃくろくじゅうはちえん',
+            },
+        ];
+
+        const yenPerUsd = 160.80;
+        const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        const steps = [...document.querySelectorAll('[data-step]')];
+        const board = document.querySelector('#board');
+        const question = document.querySelector('#question');
+        const photo = document.querySelector('#photo');
+        const firstPhotoSheet = photo.getAttribute('src');
+        const firstPhotoSheetSize = 6;
+        const reveal = document.querySelector('#reveal');
+        const previous = document.querySelector('#previous');
+        const next = document.querySelector('#next');
+        const answer = document.querySelector('#answer');
+        const finished = document.querySelector('#quiz-finished');
+        let step = 'example';
+        let quizIndex = 1;
+        const revealed = new Set();
+
+        function renderRound() {
+            const example = step === 'example';
+            const index = example ? 0 : quizIndex;
+            const product = products[index];
+            const answerShown = revealed.has(index);
+            const lastQuestion = index === products.length - 1;
+            // Each image file contains two rows of square product photos.
+            const onFirstSheet = index < firstPhotoSheetSize;
+            const columns = onFirstSheet ? 3 : 2;
+            const tile = onFirstSheet ? index : index - firstPhotoSheetSize;
+            const source = onFirstSheet ? firstPhotoSheet : 'konbini_price_quiz_more_products.webp';
+            if (photo.getAttribute('src') !== source) photo.src = source;
+            photo.alt = product.description;
+            photo.style.setProperty('--photo-width', `${100 * columns}%`);
+            photo.style.setProperty('--photo-x', `${-100 * (tile % columns)}%`);
+            photo.style.setProperty('--photo-y', `${-100 * Math.floor(tile / columns)}%`);
+            document.querySelector('#round').textContent = example ? 'れい' : `もんだい ${index} / ${products.length - 1}`;
+            document.querySelector('#product-ja').textContent = product.name;
+            document.querySelector('#product-en').textContent = product.english;
+            document.querySelector('#example-choices').hidden = !example;
+            document.querySelector('#game-rule').hidden = example;
+            document.querySelector('#guess-phrase').textContent = example ? '150円ですか？' : '＿＿円ですか？';
+
+            if (answerShown) {
+                const usd = usdFormatter.format(product.price / yenPerUsd);
+                answer.innerHTML = `<p class="answer">
+                    <strong>${product.price}円</strong> <small>税込</small> <span class="answer-reading">${product.reading}</span>
+                    <span class="answer-usd">米ドルの目安 <b lang="en">US${usd}</b></span>
+                </p>`;
+            } else {
+                answer.replaceChildren();
+            }
+
+            reveal.disabled = answerShown;
+            previous.hidden = example || index === 1;
+            next.disabled = lastQuestion || !answerShown;
+            next.hidden = lastQuestion;
+            next.textContent = example ? 'クイズへ →' : 'つぎの もんだい →';
+            finished.hidden = !lastQuestion || !answerShown;
+        }
+
+        function showStep(target, moveFocus = true) {
+            step = target;
+            for (const button of steps) {
+                if (button.dataset.step === target) button.setAttribute('aria-current', 'step');
+                else button.removeAttribute('aria-current');
+            }
+            renderRound();
+            if (moveFocus) {
+                question.focus({ preventScroll: true });
+                if (window.matchMedia('(max-width: 700px)').matches) {
+                    board.scrollIntoView({ block: 'start' });
+                }
+            }
+        }
+
+        steps.forEach(button => button.addEventListener('click', () => showStep(button.dataset.step)));
+        reveal.addEventListener('click', () => {
+            revealed.add(step === 'example' ? 0 : quizIndex);
+            renderRound();
+            (next.hidden ? finished : next).focus();
+        });
+        previous.addEventListener('click', () => {
+            quizIndex -= 1;
+            showStep('quiz');
+        });
+        next.addEventListener('click', () => {
+            if (step === 'example') showStep('quiz');
+            else {
+                quizIndex += 1;
+                showStep('quiz');
+            }
+        });
+
+        const print = document.querySelector('#print');
+        print.addEventListener('click', () => window.print());
+        print.hidden = false;
+        document.querySelector('.steps').hidden = false;
+        board.hidden = false;
+        showStep('example', false);
+    </script>
+</body>
+</html>
