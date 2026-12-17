@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>年末年始の○×クイズ（12〜15分）</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #192f47;
+            --red: #b63826;
+            --blue: #21578b;
+            --line: #dccdb4;
+            --paper: #fffdf7;
+            font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0 auto;
+            width: min(1100px, 92%);
+            color: var(--ink);
+            background: #f8f2e5;
+        }
+        button {
+            font: inherit; color: inherit; font-weight: 700; cursor: pointer;
+            background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+            min-height: 44px; padding: .55em 1em;
+        }
+        button:hover { border-color: currentColor; }
+        :focus-visible { outline: 3px solid #a46210; outline-offset: 4px; }
+        header, footer, nav, h1, .choices, .solution, .controls {
+            display: flex; align-items: center;
+        }
+        header, footer, .controls { justify-content: space-between; gap: 12px; }
+        header { padding: clamp(24px, 4vh, 44px) 0 24px; }
+        h1 {
+            margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+            font-size: clamp(1.65rem, 4.3vw, 3.25rem); line-height: 1.2;
+        }
+        rt { font: 600 .44em/1.2 "Hiragino Sans", "Yu Gothic", sans-serif; }
+        .plum { width: 1.34em; margin-right: .32em; }
+        .maru { color: var(--red); }
+        .batsu { color: var(--blue); }
+        .time { white-space: nowrap; font-size: 1.05rem; font-weight: 700; }
+        .board {
+            display: grid; grid-template-columns: 44% 1fr; align-items: center;
+            background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+            box-shadow: 0 7px 22px #583a110a; overflow: hidden;
+        }
+        .picture {
+            width: 100%; aspect-ratio: 1;
+            background: url('new_year_quiz.webp') 0 0 / 300% 200% no-repeat;
+        }
+        .lesson { min-width: 0; padding: 22px clamp(22px, 3.5vw, 46px); }
+        .label {
+            display: flex; align-items: center; gap: 14px; color: var(--red);
+            font-size: 1.05rem; font-weight: 700; letter-spacing: .08em;
+        }
+        .label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+        h2 { margin: .45em 0 0; font-size: clamp(1.55rem, 3.1vw, 2.45rem); line-height: 1.85; text-wrap: balance; }
+        h2 span, .explanation span, .pair span:not([lang]) { display: inline-block; }
+        [lang="en"] {
+            display: block; margin-top: 4px; color: #42576a; font-family: system-ui, sans-serif;
+            font-size: clamp(.95rem, 1.45vw, 1.125rem); font-weight: 400; line-height: 1.4; text-wrap: pretty;
+        }
+        #question-en { margin: 4px 0 16px; font-size: clamp(1rem, 1.65vw, 1.3rem); }
+        .lesson:has(#answer:not([hidden])) h2 { font-size: clamp(1.25rem, 2.4vw, 1.85rem); }
+        .choices { gap: 14px; }
+        .choices button {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: .6em;
+            padding: .9em .25em; font-size: clamp(1rem, 1.65vw, 1.25rem); border: 2px solid;
+        }
+        .choices .maru { background: #fff3ed; }
+        .choices .batsu { background: #eff6fb; }
+        .symbol { font-size: 2em; line-height: 1; font-weight: 700; }
+        .choices .maru:hover { background: #fce1d6; }
+        .choices .batsu:hover { background: #daeafa; }
+        .reveal {
+            display: block; margin: 10px auto 0; padding: .5em;
+            background: none; border: none; text-decoration: underline; text-underline-offset: .28em;
+        }
+        .reveal:hover, a:hover { color: var(--red); }
+        .solution { gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+        .solution .symbol { font-size: 3.4rem; }
+        .feedback { font-weight: 700; color: var(--red); }
+        .explanation, .pair p { font-size: clamp(1.15rem, 2vw, 1.55rem); line-height: 1.75; font-weight: 700; }
+        .custom {
+            margin: 0 0 16px; padding: .55em .8em; border-left: 3px solid #c38c3e;
+            background: #fbf2df; font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.9;
+            text-wrap: pretty;
+        }
+        .custom rt { font-size: max(.5em, 10px); }
+        .primary { background: var(--ink); color: white; border-color: var(--ink); }
+        .primary:hover { background: #345575; }
+        .pair p { margin: .5em 0; }
+        .pair p:first-of-type { border-left: 4px solid var(--red); padding-left: .6em; }
+        .pair button { margin-top: .5em; font-size: .95rem; }
+        nav { justify-content: center; gap: 12px; margin: 26px 0; }
+        nav button { border-radius: 30px; }
+        nav button:not(:last-child) { width: 46px; height: 46px; padding: 0; }
+        nav [aria-current] { background: var(--red); color: white; border-color: var(--red); }
+        footer { padding: 16px 0 24px; border-top: 1px solid var(--line); font-size: .88rem; }
+        a { color: var(--ink); text-underline-offset: .25em; }
+        @media (min-width: 761px) and (max-height: 800px) {
+            header { padding: 14px 0; }
+            h1 { font-size: 2.3rem; }
+            .lesson { padding-block: 16px; }
+            nav { margin: 14px 0; }
+        }
+        @media (max-width: 760px) {
+            body { width: min(94%, 540px); }
+            header { padding: 16px 0; gap: 4px; }
+            h1 { font-size: min(6.1vw, 2rem); }
+            .time { font-size: .8rem; }
+            .board { grid-template-columns: 1fr; }
+            .picture { width: min(100%, 32svh, 285px); margin: 14px auto 0; border-radius: 10px; }
+            .board:has(#answer:not([hidden])) .picture { width: min(100%, 20svh, 185px); }
+            .lesson { padding: 16px 5%; }
+            h2 { font-size: clamp(1.25rem, 5.4vw, 1.7rem); }
+            main rt { font-size: max(.48em, 10px); }
+            .label { font-size: .9rem; }
+            .choices { gap: 8px; }
+            .choices button { gap: .3em; padding-block: .65em; }
+            nav { flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+            nav button:not(:last-child) { width: 44px; height: 44px; }
+            nav button:last-child { padding-inline: .7em; font-size: .88rem; }
+            .controls, footer { font-size: .82rem; }
+            .controls button { padding-inline: .5em; }
+            .solution { gap: 8px; }
+            .solution .symbol { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>
+            <svg class="plum" viewBox="0 0 80 80" aria-hidden="true" fill="#b63826">
+                <circle cx="40" cy="19" r="18"/><circle cx="60" cy="34" r="18"/>
+                <circle cx="53" cy="58" r="18"/><circle cx="27" cy="58" r="18"/>
+                <circle cx="20" cy="34" r="18"/><circle cx="40" cy="40" r="10"/>
+                <path d="M40 23V40L56 35M50 54L40 40L30 54M24 35L40 40" fill="none" stroke="#fff3cf" stroke-width="2"/>
+                <g fill="#fff3cf">
+                    <circle cx="40" cy="23" r="3"/><circle cx="56" cy="35" r="3"/>
+                    <circle cx="50" cy="54" r="3"/><circle cx="30" cy="54" r="3"/><circle cx="24" cy="35" r="3"/>
+                </g>
+            </svg>
+            <span><ruby>年末年始<rt>ねんまつねんし</rt></ruby>の<span class="maru">○</span><span class="batsu">×</span>クイズ</span>
+        </h1>
+        <span class="time">12〜15分</span>
+    </header>
+
+    <main>
+        <noscript>クイズをするには、ブラウザで JavaScript を有効にしてください。</noscript>
+        <div class="board">
+            <div class="picture" role="img" aria-label="えびの てんぷらが のった そば"></div>
+            <div class="lesson">
+                <div aria-live="polite" aria-atomic="true">
+                    <div class="label" id="progress"></div>
+                    <h2 id="question"></h2>
+                    <p id="question-en" lang="en"></p>
+                </div>
+                <div id="vote">
+                    <div class="choices">
+                        <button class="maru" aria-label="まる、そうです"><span class="symbol">○</span>そうです</button>
+                        <button class="batsu" aria-label="ばつ、ちがいます"><span class="symbol">×</span>ちがいます</button>
+                    </div>
+                    <button class="reveal">こたえを みる</button>
+                </div>
+                <div id="answer" hidden>
+                    <div class="solution" role="status">
+                        <span class="symbol"></span>
+                        <div>
+                            <div class="feedback"></div>
+                            <div class="explanation"></div>
+                            <div id="explanation-en" lang="en"></div>
+                        </div>
+                    </div>
+                    <p class="custom"><span id="custom-ja"></span><span id="custom-en" lang="en"></span></p>
+                    <div class="controls">
+                        <button id="hide">こたえを かくす</button>
+                        <button id="next" class="primary"></button>
+                    </div>
+                </div>
+                <div class="pair" hidden>
+                    <p>うちでは、＿＿を <ruby>食<rt>た</rt></ruby>べます。<br>あなたは？
+                        <span lang="en">In my family, we eat ____. How about you?</span>
+                    </p>
+                    <p><span><ruby>年末<rt>ねんまつ</rt></ruby>の <ruby>習慣<rt>しゅうかん</rt></ruby>を</span> <span><ruby>一<rt>ひと</rt></ruby>つずつ</span> <span><ruby>紹介<rt>しょうかい</rt></ruby>しましょう。</span>
+                        <span lang="en">Take turns sharing one year-end tradition each.</span>
+                    </p>
+                    <button id="restart">↺ はじめから</button>
+                </div>
+            </div>
+        </div>
+        <nav aria-label="もんだいを えらぶ">
+            <button aria-label="もんだい 1">1</button>
+            <button aria-label="もんだい 2">2</button>
+            <button aria-label="もんだい 3">3</button>
+            <button aria-label="もんだい 4">4</button>
+            <button aria-label="もんだい 5">5</button>
+            <button>ペアで <ruby>話<rt>はな</rt></ruby>す</button>
+        </nav>
+    </main>
+    <footer>
+        <a href="index.html">← 教材一覧へ</a>
+        <a href="new_year_quiz_teacher_script.md">講師用進行ガイド</a>
+    </footer>
+
+    <script>
+        const slides = [
+            {
+                picture: 'えびの てんぷらが のった そば',
+                question: '<span><ruby>年越<rt>としこ</rt></ruby>しそばは、</span><span><ruby>1月1日<rt>いちがつついたち</rt></ruby>に</span> <span><ruby>食<rt>た</rt></ruby>べるのが</span> <span><ruby>一般的<rt>いっぱんてき</rt></ruby>です。</span>',
+                questionEn: 'People usually eat toshikoshi soba on January 1.',
+                correct: false,
+                explanation: '<ruby>12月<rt>じゅうにがつ</rt></ruby><ruby>31日<rt>さんじゅういちにち</rt></ruby>に <ruby>食<rt>た</rt></ruby>べます。',
+                explanationEn: 'People eat it on December 31.',
+                custom: 'そばは <ruby>細<rt>ほそ</rt></ruby>くて <ruby>長<rt>なが</rt></ruby>いですね。「<ruby>長生<rt>ながい</rt></ruby>きできますように」と <ruby>願<rt>ねが</rt></ruby>って <ruby>食<rt>た</rt></ruby>べる <ruby>人<rt>ひと</rt></ruby>も います。',
+                customEn: 'Soba noodles are long and thin. Some people eat them in the hope of living a long life.',
+            },
+            {
+                picture: 'じんじゃの あかい とりいと、おまいりに いく ふたり',
+                question: '<span><ruby>初詣<rt>はつもうで</rt></ruby>では、</span><span><ruby>神社<rt>じんじゃ</rt></ruby>だけでなく</span> <span>お<ruby>寺<rt>てら</rt></ruby>にも</span> <span><ruby>行<rt>い</rt></ruby>きます。</span>',
+                questionEn: 'For hatsumōde, people visit temples as well as shrines.',
+                correct: true,
+                explanation: '<span><ruby>神社<rt>じんじゃ</rt></ruby>へ <ruby>行<rt>い</rt></ruby>く <ruby>人<rt>ひと</rt></ruby>も、</span><span>お<ruby>寺<rt>てら</rt></ruby>へ <ruby>行<rt>い</rt></ruby>く <ruby>人<rt>ひと</rt></ruby>も います。</span>',
+                explanationEn: 'Some people visit a shrine. Others visit a temple.',
+                custom: '<ruby>新<rt>あたら</rt></ruby>しい <ruby>年<rt>とし</rt></ruby>の <ruby>最初<rt>さいしょ</rt></ruby>の お<ruby>参<rt>まい</rt></ruby>りです。「いい <ruby>年<rt>とし</rt></ruby>に なりますように」と お<ruby>祈<rt>いの</rt></ruby>りします。',
+                customEn: 'On their first visit to a shrine or temple in the new year, people pray for a good year ahead.',
+            },
+            {
+                picture: 'ゆきの よるの おてらの かね',
+                question: '<span><ruby>除夜<rt>じょや</rt></ruby>の <ruby>鐘<rt>かね</rt></ruby>は、</span><span>ふつう</span> <span><ruby>108回<rt>ひゃくはっかい</rt></ruby></span> <span><ruby>鳴<rt>な</rt></ruby>らします。</span>',
+                questionEn: 'On New Year’s Eve, temple bells usually ring 108 times.',
+                correct: true,
+                explanation: '<span><ruby>大<rt>おお</rt></ruby>みそかの <ruby>夜<rt>よる</rt></ruby>に、</span><span>お<ruby>寺<rt>てら</rt></ruby>で <ruby>鐘<rt>かね</rt></ruby>を つきます。</span>',
+                explanationEn: 'People ring bells at temples on New Year’s Eve.',
+                custom: '<ruby>鐘<rt>かね</rt></ruby>を ついて <ruby>心<rt>こころ</rt></ruby>を すっきりさせ、<ruby>新<rt>あたら</rt></ruby>しい <ruby>年<rt>とし</rt></ruby>を <ruby>迎<rt>むか</rt></ruby>えます。',
+                customEn: 'People ring the bells to clear their minds and welcome the new year.',
+            },
+            {
+                picture: 'はなや つるの えが ある ちいさい ふくろ',
+                question: '<span>お<ruby>年玉<rt>としだま</rt></ruby>は、</span><span><ruby>子<rt>こ</rt></ruby>どもが</span> <span><ruby>大人<rt>おとな</rt></ruby>に</span> <span>あげる お<ruby>金<rt>かね</rt></ruby>です。</span>',
+                questionEn: 'Otoshidama is money that children give to adults.',
+                correct: false,
+                explanation: '<span>お<ruby>正月<rt>しょうがつ</rt></ruby>に、</span><span><ruby>大人<rt>おとな</rt></ruby>が <ruby>子<rt>こ</rt></ruby>どもに</span> <span>あげます。</span>',
+                explanationEn: 'Adults give it to children at New Year.',
+                custom: '<ruby>今<rt>いま</rt></ruby>は お<ruby>金<rt>かね</rt></ruby>を <ruby>小<rt>ちい</rt></ruby>さな <ruby>袋<rt>ふくろ</rt></ruby>に <ruby>入<rt>い</rt></ruby>れます。むかしは お<ruby>年玉<rt>としだま</rt></ruby>に おもちを あげたそうです。',
+                customEn: 'Today, people put the money in small envelopes. They say people once gave mochi (rice cakes) instead.',
+            },
+            {
+                picture: 'おもちと にんじんが はいった おぞうに',
+                question: '<span>お<ruby>雑煮<rt>ぞうに</rt></ruby>の おもちは、</span><span>どこでも</span> <span><ruby>四角<rt>しかく</rt></ruby>いです。</span>',
+                questionEn: 'The rice cakes in ozōni soup are square everywhere in Japan.',
+                correct: false,
+                explanation: '<span><ruby>丸<rt>まる</rt></ruby>い おもちも、</span><span><ruby>四角<rt>しかく</rt></ruby>い おもちも あります。</span>',
+                explanationEn: 'Some rice cakes are round. Others are square.',
+                custom: 'お<ruby>雑煮<rt>ぞうに</rt></ruby>は お<ruby>正月<rt>しょうがつ</rt></ruby>に <ruby>食<rt>た</rt></ruby>べる、おもちが <ruby>入<rt>はい</rt></ruby>った スープです。しょうゆ<ruby>味<rt>あじ</rt></ruby>や みそ<ruby>味<rt>あじ</rt></ruby>が あります。',
+                customEn: 'Ozōni is a New Year’s soup with rice cakes. Some people season it with soy sauce and others with miso.',
+            },
+            {
+                picture: 'おちゃを のみながら はなす ふたり',
+                question: '<span>あなたの <ruby>国<rt>くに</rt></ruby>では、</span><span><ruby>年末<rt>ねんまつ</rt></ruby>に</span> <span><ruby>何<rt>なに</rt></ruby>を <ruby>食<rt>た</rt></ruby>べますか？</span>',
+                questionEn: 'What do people in your country eat at the end of the year?',
+            },
+        ];
+
+        const steps = document.querySelectorAll('nav button');
+        const picture = document.querySelector('.picture');
+        const vote = document.getElementById('vote');
+        const answer = document.getElementById('answer');
+        const pair = document.querySelector('.pair');
+        const next = document.getElementById('next');
+        const maru = vote.querySelector('.maru');
+        const pairIndex = slides.length - 1;
+        let current = 0;
+
+        function showSlide(index) {
+            current = index;
+            const slide = slides[index];
+            const isPair = index === pairIndex;
+            steps.forEach((step, i) => {
+                if (i === index) step.setAttribute('aria-current', 'step');
+                else step.removeAttribute('aria-current');
+            });
+            // The sheet has three columns and two rows, in lesson order.
+            picture.style.backgroundPosition = (index % 3) * 50 + '% ' + (index < 3 ? '0%' : '100%');
+            picture.setAttribute('aria-label', slide.picture);
+            document.getElementById('progress').textContent = isPair ? 'ペアで はなそう' : 'もんだい ' + (index + 1) + ' / ' + pairIndex;
+            document.getElementById('question').innerHTML = slide.question;
+            document.getElementById('question-en').textContent = slide.questionEn;
+            answer.hidden = true;
+            vote.hidden = isPair;
+            pair.hidden = !isPair;
+            const board = document.querySelector('.board');
+            if (board.getBoundingClientRect().top < 0) board.scrollIntoView();
+        }
+
+        function reveal(choice) {
+            const { correct, explanation, explanationEn, custom, customEn } = slides[current];
+            const symbol = answer.querySelector('.symbol');
+            symbol.textContent = correct ? '○' : '×';
+            symbol.className = 'symbol ' + (correct ? 'maru' : 'batsu');
+            symbol.setAttribute('role', 'img');
+            symbol.setAttribute('aria-label', correct ? 'まる' : 'ばつ');
+            answer.querySelector('.feedback').textContent = choice === undefined ? 'こたえ' : choice === correct ? 'せいかい！' : 'おしい！';
+            answer.querySelector('.explanation').innerHTML = explanation;
+            document.getElementById('explanation-en').textContent = explanationEn;
+            document.getElementById('custom-ja').innerHTML = custom;
+            document.getElementById('custom-en').textContent = customEn;
+            next.textContent = current + 1 === pairIndex ? 'ペアで はなそう →' : 'つぎの もんだい →';
+            vote.hidden = true;
+            answer.hidden = false;
+            next.focus();
+        }
+
+        steps.forEach((step, index) => step.addEventListener('click', () => showSlide(index)));
+        maru.addEventListener('click', () => reveal(true));
+        vote.querySelector('.batsu').addEventListener('click', () => reveal(false));
+        vote.querySelector('.reveal').addEventListener('click', () => reveal());
+        document.getElementById('hide').addEventListener('click', () => {
+            showSlide(current);
+            maru.focus();
+        });
+        next.addEventListener('click', () => {
+            showSlide(current + 1);
+            if (current === pairIndex) steps[current].focus({ preventScroll: true });
+            else maru.focus();
+        });
+        document.getElementById('restart').addEventListener('click', () => {
+            showSlide(0);
+            maru.focus();
+        });
+        showSlide(0);
+    </script>
+</body>
+</html>
